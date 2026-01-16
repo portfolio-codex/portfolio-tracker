@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio Tracker</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Portfolio Tracker</p>
+      <h1>Stock Holdings &amp; Performance</h1>
+      <p class="subtitle">Track lots, brokers, accounts, and market value in one place.</p>
+    </div>
+    <div class="summary-card">
+      <p>Total estimated portfolio value</p>
+      <h2 id="totalValue">$0.00</h2>
+      <button class="ghost" id="refreshQuotes">Refresh real-time quotes</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="holdings">Holdings</button>
+    <button class="tab" data-tab="brokers">Brokers &amp; Accounts</button>
+    <button class="tab" data-tab="graphs">Graphs</button>
+  </nav>
+
+  <main>
+    <section id="holdings" class="tab-panel active">
+      <div class="panel-header">
+        <h2>Holdings</h2>
+        <p>Create, update, or delete individual lots. Fractional shares are supported to one-millionth of a share.</p>
+      </div>
+      <form id="holdingForm" class="grid-form">
+        <input type="hidden" id="holdingId" />
+        <label>
+          Symbol
+          <input id="symbol" placeholder="AAPL" required />
+        </label>
+        <label>
+          Shares
+          <input id="shares" type="number" step="0.000001" min="0" required />
+        </label>
+        <label>
+          Cost basis ($)
+          <input id="costBasis" type="number" step="0.01" min="0" required />
+        </label>
+        <label>
+          Acquired date
+          <input id="acquiredDate" type="date" required />
+        </label>
+        <label>
+          Broker
+          <select id="brokerSelect" required></select>
+        </label>
+        <label>
+          Account
+          <select id="accountSelect" required></select>
+        </label>
+        <label class="full-width">
+          Other metadata (JSON)
+          <textarea id="otherMetadata" rows="2" placeholder='{"notes": "Tax lot"}'></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" id="saveHolding">Save holding</button>
+          <button type="button" class="ghost" id="resetHolding">Clear</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Shares</th>
+              <th>Cost basis</th>
+              <th>Acquired</th>
+              <th>Broker</th>
+              <th>Account</th>
+              <th>Metadata</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="holdingsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="brokers" class="tab-panel">
+      <div class="panel-header">
+        <h2>Brokers &amp; Accounts</h2>
+        <p>Manage brokers and labeled accounts used for holdings.</p>
+      </div>
+      <div class="two-column">
+        <div class="card">
+          <h3>Add broker</h3>
+          <form id="brokerForm">
+            <label>
+              Broker name
+              <input id="brokerName" placeholder="Charles Schwab" required />
+            </label>
+            <button type="submit">Add broker</button>
+          </form>
+          <ul id="brokerList" class="list"></ul>
+        </div>
+        <div class="card">
+          <h3>Add account</h3>
+          <form id="accountForm">
+            <label>
+              Broker
+              <select id="accountBroker" required></select>
+            </label>
+            <label>
+              Account number
+              <input id="accountNumber" placeholder="ACC-0001" required />
+            </label>
+            <label>
+              Account label
+              <input id="accountLabel" placeholder="Taxable" />
+            </label>
+            <button type="submit">Add account</button>
+          </form>
+          <ul id="accountList" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="graphs" class="tab-panel">
+      <div class="panel-header">
+        <h2>Portfolio Graphs</h2>
+        <p>Compare performance across symbols, accounts, or labels and view total portfolio value over time.</p>
+      </div>
+      <div class="two-column">
+        <div class="card">
+          <h3>Value by grouping (latest)</h3>
+          <div class="filters">
+            <label>
+              Group by
+              <select id="aggregationType">
+                <option value="symbol">Symbol</option>
+                <option value="account">Account</option>
+                <option value="label">Account label</option>
+              </select>
+            </label>
+          </div>
+          <canvas id="aggregationChart" height="200"></canvas>
+        </div>
+        <div class="card">
+          <h3>Total value over time</h3>
+          <div class="filters">
+            <label>
+              Filter
+              <select id="filterType">
+                <option value="all">All holdings</option>
+                <option value="symbol">Symbol</option>
+                <option value="account">Account</option>
+                <option value="label">Account label</option>
+              </select>
+            </label>
+            <label>
+              Selection
+              <select id="filterValue"></select>
+            </label>
+            <button id="refreshHistory">Refresh history from Alpha Vantage</button>
+          </div>
+          <canvas id="historyChart" height="220"></canvas>
+          <p class="helper" id="historyStatus">Pre-seeded history data is available in the local database.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
